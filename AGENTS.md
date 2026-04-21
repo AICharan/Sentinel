@@ -1,57 +1,28 @@
-# Sentinel Codex Guide
+# Codex Build And Review Guide
 
-## Project Purpose
+## Product Rules
 
-Sentinel is a local Streamlit demo for ETL impact analysis and auto-remediation. It seeds synthetic banking data into SQLite, runs a multi-layer ETL pipeline, detects data quality signals, maps lineage, and uses an OpenAI-powered agent with tool calling to investigate incidents and propose fixes.
+- Do not log customer PII in server logs, trace payloads, or test output.
+- Keep ETL files small, readable, and grep-friendly.
+- All schema-changing admin operations must be transactional.
+- All AI routes must support deterministic `mock` mode.
+- All fix applications must snapshot first and run tests after.
+- UI panels must not crash on failed API calls.
+- Before a PR or demo, run `make seed`, `make test`, and verify `/admin`, `/user/1`, and `/user/2`.
 
-## Architecture
+## Implementation Guidance
 
-- `app.py` is the Streamlit entry point and sidebar controller.
-- `config.py` owns paths, environment settings, model selection, pricing, and data-size knobs.
-- `simulator/` contains SQLite schema creation, seed data, ETL stages, and deterministic bug injections.
-- `agent/` contains detection logic, prompts, tool schemas, tool dispatch, and the OpenAI function-calling loop.
-- `ui/` contains Streamlit tabs and shared UI helpers.
-- `tests/` contains focused smoke coverage for core local behavior.
+- Prefer exact complete-file edits for ETL repair strategies.
+- Keep column references explicit, for example `row["amount"]`, so blast-radius analysis can find them.
+- Keep backend services composable and side-effect boundaries clear.
+- Treat rollback as a first-class feature, not a demo flourish.
+- Keep frontend states resilient: every panel needs loading, empty, and error rendering.
 
-## Setup
+## Review Guidance
 
-Install dependencies:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-Configure environment:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Then set `OPENAI_API_KEY` in `.env`. Optionally set `SENTINEL_MODEL`; the project default is `gpt-4.1`.
-
-## Run
-
-Start the app locally:
-
-```powershell
-python -m streamlit run app.py --server.headless true --server.port 8599 --browser.gatherUsageStats false
-```
-
-The first launch may seed data and run ETL, which can take around 20 seconds with the default synthetic dataset size.
-
-## Test
-
-Run the smoke tests:
-
-```powershell
-python -m pytest tests
-```
-
-## Codex Guardrails
-
-- Keep the app Streamlit-based unless the user explicitly asks for a UI framework change.
-- Preserve the synthetic data and ETL flow: seed data, run ETL, detect signals, investigate, propose fixes.
-- Avoid editing generated SQLite data or cache artifacts unless the task specifically requires it.
-- Prefer focused tests around changed behavior instead of broad unrelated rewrites.
-- Keep provider behavior OpenAI-based; this project uses `OPENAI_API_KEY`, `SENTINEL_MODEL`, and the `openai` Python package.
-- Keep changes tightly scoped and avoid refactoring demo content or README narrative unless requested.
+- Flag schema mutations that are not wrapped in a database transaction.
+- Flag fixes that mutate files without creating a snapshot record first.
+- Flag tests that rely on live AI providers rather than `mock` mode.
+- Flag frontend components that assume successful API responses.
+- Flag changes that make the ETL graph, trace, or demo scenarios less deterministic.
+- Prefer small readable ETL edits over clever abstractions.

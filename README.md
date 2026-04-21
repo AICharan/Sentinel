@@ -1,64 +1,104 @@
-# Sentinel (Hackathon-Compliant Edition)
+# ETL Copilot
 
-Sentinel is an AI-powered ETL incident response system for simulated banking data quality failures.
+ETL Copilot is a customer-facing hackathon prototype that shows how Codex can help ETL teams detect upstream schema changes, estimate downstream blast radius, generate repair strategies, apply patches, run tests, and roll back safely.
 
-This version is aligned to the hackathon constraint that **Streamlit apps are banned**.  
-The UI is now a **React frontend** backed by a **FastAPI backend**.
+The demo has two live surfaces:
+
+- Customer dashboards at `/user/1` and `/user/2`
+- An enterprise-style admin console at `/admin`
+
+The admin experience shows a full Codex remediation loop:
+
+1. Parse a natural-language change
+2. Inspect the pipeline DAG
+3. Estimate blast radius
+4. Generate three fix strategies
+5. Show exact diffs
+6. Snapshot ETL files
+7. Apply a selected patch
+8. Run tests
+9. Roll back if needed
 
 ## Stack
 
-- Backend: `FastAPI` + existing Sentinel simulation/agent modules
-- Frontend: `React` (Vite)
-- Database: local SQLite (`data/sentinel.db`)
-- AI: OpenAI tool-calling via existing `agent/` logic
+- Backend: FastAPI, SQLAlchemy Core, SQLite, pytest
+- Frontend: React 18, Vite, TypeScript, TailwindCSS, React Flow, Recharts
+- AI: provider-agnostic `AIClient` with deterministic `mock` mode by default
+- Adoption package: Codex skill, MCP server, plugin scaffold, GitHub Actions example
 
 ## Quick Start
 
-1. Install Python deps:
+1. Copy environment defaults:
 
-```bash
-pip install -r requirements.txt
+```powershell
+Copy-Item .env.example .env
 ```
 
-2. Configure environment:
+2. Install dependencies:
 
-```bash
-cp .env.example .env
-# then set OPENAI_API_KEY=...
+```powershell
+make install
 ```
 
-3. Run backend API:
+3. Seed demo data and run the ETL:
 
-```bash
-uvicorn run_api:app --reload --host 127.0.0.1 --port 8000
+```powershell
+make seed
+make pipeline
 ```
 
-4. Run frontend:
+4. Run tests:
 
-```bash
-cd frontend
-npm install
-npm run dev
+```powershell
+make test
 ```
 
-5. Open app:
+5. Start the demo:
 
-- Frontend: `http://127.0.0.1:5173`
-- API: `http://127.0.0.1:8000/api/health`
+```powershell
+make dev
+```
 
-## Features Preserved
+Frontend: `http://localhost:5173`
 
-- Pipeline monitor with KPI tiles and table health
-- Bug injection and reset workflows
-- Investigation feed with model tool-call trace
-- Proposal approval (quarantine/fix)
-- Lineage and blast radius display
-- Chat with Sentinel agent
+Key routes:
 
-## Policy Notes
+- `http://localhost:5173/user/1`
+- `http://localhost:5173/user/2`
+- `http://localhost:5173/admin`
 
-- Legacy Streamlit files (`app.py`, `ui/*`) are retained only as reference.
-- The supported runtime path for hackathon submission is:
-  - `run_api.py` + `backend/api.py`
-  - `frontend/` React app
+## Demo Story
 
+The primary scenario is `raw_transactions.amount -> raw_transactions.amt`.
+
+- The admin loads the scenario or types it in natural language
+- The backend mutates the source schema transactionally
+- The ETL breaks because downstream files still reference `row["amount"]`
+- ETL Copilot analyzes the graph, shows impact, and produces three repair options
+- The chosen fix snapshots files, applies changes, runs pytest, and returns the graph to healthy
+
+## Codex Integration
+
+Codex is represented in four ways:
+
+- Build-time: repo guardrails in `AGENTS.md`
+- Runtime: visible `Codex Trace` events in the admin console
+- Reuse: `.agents/skills/etl-remediation/SKILL.md`, `mcp/`, and `plugins/etl-copilot/`
+- Delivery: `.github/workflows/codex-demo-readiness.yml`
+
+## Commands
+
+- `make install` installs backend and frontend dependencies
+- `make seed` resets the database and seeds deterministic demo data
+- `make pipeline` runs the ETL pipeline
+- `make test` runs backend pytest
+- `make dev` starts backend and frontend dev servers
+- `make demo` seeds, runs pipeline, and starts both servers
+- `make reset` drops the database and snapshots before reseeding
+- `make mcp` starts the MCP server
+
+## Notes
+
+- `AI_PROVIDER=mock` is the default and supports all demo scenarios without API keys.
+- `AI_PROVIDER=openai` is available behind the same interface for live mode.
+- The frontend polls user dashboards every 5 seconds so repaired data appears live during the demo.

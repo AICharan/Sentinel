@@ -1,0 +1,10 @@
+{
+  "name": "etl-copilot",
+  "version": "0.1.0",
+  "description": "Repo-local ETL remediation helper that packages the skill, MCP guidance, and project review rules.",
+  "interface": {
+    "display_name": "ETL Copilot",
+    "short_description": "Codex helpers for ETL schema change remediation and demo readiness",
+    "default_prompt": "Inspect the ETL DAG, analyze blast radius, propose propagate/alias/enforce fixes, snapshot before edits, and keep the demo deterministic."
+  }
+}

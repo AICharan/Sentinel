@@ -1,0 +1,30 @@
+nodes:
+  - id: raw_transactions
+    type: source
+    table: raw_transactions
+  - id: fx_rates
+    type: source
+    table: fx_rates
+  - id: clean
+    type: transform
+    file: etl/01_clean_transactions.py
+    reads: [raw_transactions]
+    writes: [cleaned_transactions]
+  - id: fx_convert
+    type: transform
+    file: etl/02_fx_convert.py
+    reads: [cleaned_transactions, fx_rates]
+    writes: [enriched_transactions]
+  - id: categorize
+    type: transform
+    file: etl/03_categorize.py
+    reads: [enriched_transactions]
+    writes: [enriched_transactions]
+  - id: spend_profile
+    type: transform
+    file: etl/04_spend_profile.py
+    reads: [enriched_transactions]
+    writes: [user_spend_profile, monthly_summary]
+  - id: user_dashboard
+    type: consumer
+    reads: [user_spend_profile, monthly_summary]

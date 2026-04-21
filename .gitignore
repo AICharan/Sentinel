@@ -11,16 +11,16 @@ __pycache__/
 .venv/
 venv/
 env/
-codex-hackathon/
 
-data/*.db
-data/*.sqlite
-data/*.sqlite3
-
-.codex/
-
-*.log
-.env
+backend/banking.db
+backend/*.db
+backend/*.egg-info/
+backend/snapshots/*
+!backend/snapshots/.gitkeep
 
 frontend/node_modules/
 frontend/dist/
+frontend-dev.out.log
+frontend-dev.err.log
+
+.codex/
